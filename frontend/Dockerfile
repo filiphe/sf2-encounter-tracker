@@ -31,3 +31,4 @@ FROM caddy AS release
 COPY --from=install /temp/prod/node_modules node_modules
 COPY --from=prerelease /usr/src/app/dist /usr/share/caddy
 COPY --from=prerelease /usr/src/app/2e.aonsrd.com-creature-data-extended.json /usr/share/caddy/2e.aonsrd.com-creature-data-extended.json
+COPY --from=prerelease /usr/src/app/2e.aonprd.com-creature-data-extended.json /usr/share/caddy/2e.aonprd.com-creature-data-extended.json

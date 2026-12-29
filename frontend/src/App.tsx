@@ -1,28 +1,32 @@
-import * as fs from "fs";
 import type { Component } from "solid-js";
-import {
-  createSignal,
-  createResource,
-  Switch,
-  Show,
-  Match,
-  For,
-} from "solid-js";
+import { createSignal, createResource } from "solid-js";
 import FilterableCreatureTable from "./FilterableCreatureTable/FilterableCreatureTable";
 import ActiveEncounterTable from "./ActiveEncounterTable/ActiveEncounterTable";
 import ThemeToggle from "./components/ThemeToggle";
+import GameSystemToggle, {
+  type GameSystem,
+} from "./components/GameSystemToggle";
 
 import "./App.css";
 
-const fetchCreatures = async () => {
-  //const response = await fetch('http://localhost:8000/creatures/');
-  const response = await fetch("../2e.aonsrd.com-creature-data-extended.json");
-  const data = await response.json();
-  return data;
+const creatureDataFiles: Record<GameSystem, string> = {
+  starfinder: "../2e.aonsrd.com-creature-data-extended.json",
+  pathfinder: "../2e.aonprd.com-creature-data-extended.json",
+};
+
+const fetchCreatures = async (gameSystem: GameSystem) => {
+  const response = await fetch(creatureDataFiles[gameSystem]);
+  if (!response.ok) {
+    throw new Error(
+      `Failed to load ${gameSystem} creatures: ${response.status} ${response.statusText}`,
+    );
+  }
+  return response.json();
 };
 
 const App: Component = () => {
-  const [creatures] = createResource(fetchCreatures);
+  const [gameSystem, setGameSystem] = createSignal<GameSystem>("starfinder");
+  const [creatures] = createResource(gameSystem, fetchCreatures);
   const [selectedCreatures, setSelectedCreatures] = createSignal([]);
 
   const sortedSelectedCreatures = () =>
@@ -39,9 +43,16 @@ const App: Component = () => {
       <header class="bg-white dark:bg-slate-700 rounded-xl shadow-lg p-4 mb-4">
         <div class="flex items-center justify-between">
           <h1 class="text-2xl font-bold text-slate-800 dark:text-slate-100">
-            Starfinder 2e Encounter Tracker
+            {gameSystem() === "starfinder" ? "Starfinder" : "Pathfinder"} 2e
+            Encounter Tracker
           </h1>
-          <ThemeToggle />
+          <div class="flex items-center gap-2">
+            <GameSystemToggle
+              gameSystem={gameSystem()}
+              onChange={setGameSystem}
+            />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
